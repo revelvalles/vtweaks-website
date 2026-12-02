@@ -1,5 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { AvailabilityPage } from '@/components/vtweaks/ContentPages';
-import { pageHead } from '@/lib/metadata';
-export const Route=createFileRoute('/disponibilidad')({head:()=>pageHead('Disponibilidad y versiones','VTweaks v3.2 está en desarrollo. Consulta requisitos y estado del instalador, licencias y distribución.'),component:AvailabilityPage});
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+/* 2-dic-2026: la web nueva solo tiene Portada, Cuenta y Legal. Esta dirección vieja manda a la portada. */
+export const Route = createFileRoute("/disponibilidad")({
+  beforeLoad: () => {
+    throw redirect({ to: "/", replace: true });
+  },
+});

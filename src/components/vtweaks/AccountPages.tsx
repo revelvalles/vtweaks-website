@@ -1,5 +1,5 @@
 import { useLanguage } from "@/lib/i18n";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Eye,
@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   UserRound,
   RefreshCw,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth, authMessage, accountRpc, AccountActionError } from "@/lib/auth";
@@ -28,6 +29,8 @@ import { BillingPanel } from "./BillingPanel";
 import { LegalNotice } from "./LegalNotice";
 import "./billing.css";
 import { productId, productName, products, productMoney } from "@/lib/products";
+import { LoginBuddy, type BuddyMood } from "./LoginBuddy";
+import { passwordStrength } from "./password-strength";
 function CheckoutIntent() {
   const { t: tr, locale } = useLanguage();
   const auth = useAuth();
@@ -68,21 +71,39 @@ export function Field({
     </div>
   );
 }
+const strengthLabels = [
+  "",
+  "Seguridad: débil",
+  "Seguridad: aceptable",
+  "Seguridad: buena",
+  "Seguridad: muy buena",
+];
 export function PasswordField({
   id,
   label,
   value,
   setValue,
   login = false,
+  strength = false,
+  onFocusChange,
+  onShowChange,
 }: {
   id: string;
   label: string;
   value: string;
   setValue: (v: string) => void;
   login?: boolean;
+  /** Shows a strength meter under the field (new passwords). */
+  strength?: boolean;
+  onFocusChange?: (focused: boolean) => void;
+  onShowChange?: (shown: boolean) => void;
 }) {
   const { t: tr } = useLanguage();
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(false),
+    [caps, setCaps] = useState(false);
+  const level = strength ? passwordStrength(value) : 0;
+  const readCaps = (event: KeyboardEvent<HTMLInputElement>) =>
+    setCaps(Boolean(event.getModifierState?.("CapsLock")));
   return (
     <Field id={id} label={label} hint={login ? undefined : "Entre 10 y 128 caracteres."}>
       <div className="password-wrap">
@@ -95,19 +116,49 @@ export function PasswordField({
           autoComplete={login ? "current-password" : "new-password"}
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          onKeyDown={readCaps}
+          onKeyUp={readCaps}
+          onFocus={() => onFocusChange?.(true)}
+          onBlur={() => {
+            setCaps(false);
+            onFocusChange?.(false);
+          }}
           aria-describedby={login ? undefined : id + "-hint"}
         />
         <Button
           variant="ghost"
           size="icon"
           type="button"
-          onClick={() => setShow((v) => !v)}
+          onClick={() => {
+            setShow(!show);
+            onShowChange?.(!show);
+          }}
           aria-label={tr(show ? "Ocultar contraseña" : "Mostrar contraseña")}
           title={tr(show ? "Ocultar contraseña" : "Mostrar contraseña")}
         >
           {tr(show ? <EyeOff /> : <Eye />)}
         </Button>
       </div>
+      {tr(
+        caps && (
+          <small className="caps-hint" role="status">
+            {tr("Bloq Mayús está activado")}
+          </small>
+        ),
+      )}
+      {tr(
+        level > 0 && (
+          <div className="pw-strength" data-level={level}>
+            <span aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <small aria-live="polite">{tr(strengthLabels[level])}</small>
+          </div>
+        ),
+      )}
     </Field>
   );
 }
@@ -244,19 +295,42 @@ function AccountFlow() {
     [marketing, setMarketing] = useState(false),
     [completed, setCompleted] = useState(false),
     [code, setCode] = useState(""),
-    [remaining, setRemaining] = useState(0);
+    [remaining, setRemaining] = useState(0),
+    [focus, setFocus] = useState<"email" | "password" | null>(null),
+    [shown, setShown] = useState(false),
+    [shake, setShake] = useState(0);
   const op = useOperation();
   const heading = useRef<HTMLHeadingElement>(null);
+  const emailValid = emailSchema.safeParse(email).success;
+  // VT mirrors the form; the alert and status messages below keep the actual information.
+  const mood: BuddyMood = op.busy
+    ? "think"
+    : op.error
+      ? "sad"
+      : completed
+        ? "happy"
+        : focus === "password"
+          ? shown
+            ? "peek"
+            : "cover"
+          : focus === "email"
+            ? "read"
+            : "idle";
+  useEffect(() => {
+    if (op.error) setShake((v) => v + 1);
+  }, [op.error]);
   useEffect(() => {
     if (!remaining) return;
     const t = setTimeout(() => setRemaining((v) => v - 1), 1000);
     return () => clearTimeout(t);
   }, [remaining]);
   useEffect(() => {
+    setShown(false);
     if (mode === "register") heading.current?.focus();
   }, [step, mode]);
   const changeMode = (m: "login" | "register") => {
     setMode(m);
+    setShown(false);
     setStep(0);
     setPassword("");
     setConfirm("");
@@ -269,6 +343,11 @@ function AccountFlow() {
       if (mode === "login") {
         await auth.signIn(email, password);
         setPassword("");
+        try {
+          sessionStorage.setItem("vtweaks.just-signed-in", "1");
+        } catch {
+          /* The welcome animation is optional. */
+        }
         return;
       }
       if (step === 0) {
@@ -299,8 +378,19 @@ function AccountFlow() {
     });
   }
   return (
-    <section className="account-form">
-      <div className="account-mode" role="group" aria-label={tr("Tipo de acceso")}>
+    <section
+      className={
+        "account-form account-flow" + (shake % 2 ? " is-shaking-a" : shake ? " is-shaking-b" : "")
+      }
+      data-mode={mode}
+    >
+      <LoginBuddy
+        mood={mood}
+        look={Math.min(1, email.length / 30)}
+        valid={emailValid}
+        register={mode === "register"}
+      />
+      <div className="account-mode" role="group" aria-label={tr("Tipo de acceso")} data-mode={mode}>
         <Button
           variant={mode === "login" ? "secondary" : "ghost"}
           disabled={op.busy}
@@ -340,6 +430,7 @@ function AccountFlow() {
         mode === "register" && !completed && (
           <div
             className="stepper"
+            data-step={step}
             aria-label={tr(`Paso ${step + 1} de 3: ${["Correo", "Seguridad", "Revisión"][step]}`)}
           >
             <span
@@ -427,6 +518,8 @@ function AccountFlow() {
         </>
       ) : (
         <form
+          key={mode + step}
+          className="account-step"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
@@ -434,18 +527,23 @@ function AccountFlow() {
         >
           {(mode === "login" || step === 0) && (
             <Field id="account-email" label="Correo electrónico">
-              <input
-                id="account-email"
-                type="email"
-                required
-                autoComplete="email"
-                maxLength={254}
-                autoCapitalize="none"
-                spellCheck={false}
-                placeholder={tr("tu@correo.com")}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+              <div className="input-wrap" data-valid={emailValid || undefined}>
+                <input
+                  id="account-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  maxLength={254}
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder={tr("tu@correo.com")}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  onFocus={() => setFocus("email")}
+                  onBlur={() => setFocus((f) => (f === "email" ? null : f))}
+                />
+                <Check className="input-ok" aria-hidden="true" />
+              </div>
             </Field>
           )}
           {tr(
@@ -456,6 +554,11 @@ function AccountFlow() {
                 value={password}
                 setValue={setPassword}
                 login={mode === "login"}
+                strength={mode === "register"}
+                onFocusChange={(on) =>
+                  setFocus((f) => (on ? "password" : f === "password" ? null : f))
+                }
+                onShowChange={setShown}
               />
             ),
           )}{" "}
@@ -466,9 +569,24 @@ function AccountFlow() {
                 label="Repite tu contraseña"
                 value={confirm}
                 setValue={setConfirm}
+                onFocusChange={(on) =>
+                  setFocus((f) => (on ? "password" : f === "password" ? null : f))
+                }
+                onShowChange={setShown}
               />
             ),
           )}{" "}
+          {tr(
+            mode === "register" && step === 1 && confirm.length > 0 && (
+              <p
+                className="match-hint"
+                data-ok={confirm === password || undefined}
+                aria-live="polite"
+              >
+                {tr(confirm === password ? "Las contraseñas coinciden." : "Todavía no coinciden.")}
+              </p>
+            ),
+          )}
           {mode === "register" && step === 2 && (
             <>
               <dl className="profile-details">
@@ -545,6 +663,19 @@ function Profile() {
   const [name, setName] = useState(account?.display_name ?? ""),
     [marketing, setMarketing] = useState(account?.marketing_opt_in ?? false);
   const op = useOperation();
+  // A short welcome right after signing in on this page (set by the sign-in form).
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("vtweaks.just-signed-in") !== "1") return;
+      sessionStorage.removeItem("vtweaks.just-signed-in");
+    } catch {
+      return;
+    }
+    setWelcome(true);
+    const t = setTimeout(() => setWelcome(false), 6000);
+    return () => clearTimeout(t);
+  }, []);
   useEffect(() => {
     setName(account?.display_name ?? "");
     setMarketing(account?.marketing_opt_in ?? false);
@@ -552,6 +683,17 @@ function Profile() {
   if (!account) return null;
   return (
     <div className="account-grid">
+      {tr(
+        welcome && (
+          <div className="account-welcome" role="status">
+            <LoginBuddy mood="happy" />
+            <div>
+              <strong>{tr("Sesión iniciada.")}</strong>
+              <span>{tr("Tu perfil y tu licencia están abajo.")}</span>
+            </div>
+          </div>
+        ),
+      )}
       <section className="account-form">
         <span className="eyebrow">
           <UserRound size={16} />
@@ -697,7 +839,29 @@ export function RecoveryPage() {
     [confirm, setConfirm] = useState(""),
     [sent, setSent] = useState(false),
     [code, setCode] = useState(""),
-    [remaining, setRemaining] = useState(0);
+    [remaining, setRemaining] = useState(0),
+    [focus, setFocus] = useState<"email" | "password" | null>(null),
+    [shown, setShown] = useState(false),
+    [shake, setShake] = useState(0);
+  const emailValid = emailSchema.safeParse(email).success;
+  // Same VT as the sign-in card; the alerts and status messages carry the information.
+  const mood: BuddyMood =
+    op.busy || auth.loading
+      ? "think"
+      : op.error || auth.error
+        ? "sad"
+        : op.notice
+          ? "happy"
+          : focus === "password"
+            ? shown
+              ? "peek"
+              : "cover"
+            : focus === "email"
+              ? "read"
+              : "idle";
+  useEffect(() => {
+    if (op.error) setShake((v) => v + 1);
+  }, [op.error]);
   useEffect(() => {
     if (!remaining) return;
     const t = setTimeout(() => setRemaining((v) => v - 1), 1000);
@@ -711,7 +875,13 @@ export function RecoveryPage() {
         description="Establece una contraseña nueva desde un enlace válido. Una recuperación no abre una cuenta normal antes de completar el cambio."
       />
       <div className="account-grid">
-        <section className="account-form">
+        <section
+          className={
+            "account-form account-flow" +
+            (shake % 2 ? " is-shaking-a" : shake ? " is-shaking-b" : "")
+          }
+        >
+          <LoginBuddy mood={mood} look={Math.min(1, email.length / 30)} valid={emailValid} />
           {tr(
             auth.error && (
               <p className="form-error" role="alert">
@@ -739,13 +909,27 @@ export function RecoveryPage() {
                 label="Contraseña nueva"
                 value={password}
                 setValue={setPassword}
+                strength
+                onFocusChange={(f) => setFocus(f ? "password" : null)}
+                onShowChange={setShown}
               />
               <PasswordField
                 id="recovery-confirm"
                 label="Repite tu contraseña"
                 value={confirm}
                 setValue={setConfirm}
+                onFocusChange={(f) => setFocus(f ? "password" : null)}
+                onShowChange={setShown}
               />
+              {tr(
+                confirm && (
+                  <p className="match-hint" data-ok={confirm === password || undefined}>
+                    {tr(
+                      confirm === password ? "Las contraseñas coinciden." : "Todavía no coinciden.",
+                    )}
+                  </p>
+                ),
+              )}
               <Button type="submit" className="form-submit" disabled={op.busy}>
                 {tr(op.busy ? <Busy label="Actualizando contraseña" /> : "Guardar contraseña")}
               </Button>
@@ -767,16 +951,22 @@ export function RecoveryPage() {
                 }}
               >
                 <Field id="recovery-email" label="Correo electrónico">
-                  <input
-                    id="recovery-email"
-                    required
-                    type="email"
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    maxLength={254}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
+                  <div className="input-wrap" data-valid={emailValid || undefined}>
+                    <input
+                      id="recovery-email"
+                      required
+                      type="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      maxLength={254}
+                      placeholder={tr("tu@correo.com")}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      onFocus={() => setFocus("email")}
+                      onBlur={() => setFocus(null)}
+                    />
+                    <Check className="input-ok" aria-hidden="true" />
+                  </div>
                 </Field>
                 <Button className="form-submit" type="submit" disabled={op.busy || remaining > 0}>
                   {tr(
@@ -1029,16 +1219,20 @@ export function AdminPage() {
       {auth.loading ? (
         <Busy label="Comprobando permisos" />
       ) : !auth.account?.is_admin ? (
-        <>
-          <InfoNote>
-            {tr(
-              "Acceso restringido a administradores autorizados con correo confirmado. No se consultan cuentas sin esa autorización.",
-            )}
-          </InfoNote>
-          <Button asChild>
-            <Link to="/cuenta">{tr("Abrir mi cuenta")}</Link>
-          </Button>
-        </>
+        <section className="admin-locked">
+          <LoginBuddy mood="locked" />
+          <div>
+            <h2>{tr("Esta zona es solo para administradores.")}</h2>
+            <InfoNote>
+              {tr(
+                "Acceso restringido a administradores autorizados con correo confirmado. No se consultan cuentas sin esa autorización.",
+              )}
+            </InfoNote>
+            <Button asChild>
+              <Link to="/cuenta">{tr("Abrir mi cuenta")}</Link>
+            </Button>
+          </div>
+        </section>
       ) : (
         <>
           <div className="admin-stats">

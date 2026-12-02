@@ -15,6 +15,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import "./billing.css";
+import { Mascot } from "./Mascot";
 export function PageHead({
   kicker,
   title,
@@ -26,13 +27,15 @@ export function PageHead({
 }) {
   const { t: tr } = useLanguage();
   return (
-    <div className="page-head">
+    <div className="page-head aurora-panel">
+      <span className="aurora-grid" aria-hidden="true" />
       <span className="eyebrow">
         {tr("VTWEAKS / ")}
         {tr(kicker)}
       </span>
       <h1>{tr(title)}</h1>
       <p>{tr(description)}</p>
+      <Mascot size={78} className="page-head-mascot" />
     </div>
   );
 }

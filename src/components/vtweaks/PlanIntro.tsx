@@ -3,7 +3,8 @@ import { AppWindow, Layers3, Monitor, ArrowDownRight } from "lucide-react";
 export function PlanIntro() {
   const { t: tr } = useLanguage();
   return (
-    <section className="plans-intro" aria-labelledby="plans-title">
+    <section className="plans-intro aurora-panel" aria-labelledby="plans-title">
+      <span className="aurora-grid" aria-hidden="true" />
       <div className="plans-intro-copy" data-reveal>
         <span className="eyebrow">{tr("VTWEAKS / PAQUETES")}</span>
         <h1 id="plans-title">

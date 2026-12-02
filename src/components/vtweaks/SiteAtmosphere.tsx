@@ -36,7 +36,7 @@ export function SiteAtmosphere() {
   }, [enabled]);
   return <div className="site-atmosphere" aria-hidden="true">
     <div className="site-aurora"><Suspense fallback={null}>
-      <Iridescence color={[0.52, 0.32, 0.88]} speed={0.32} amplitude={0.12} mouseReact />
+      <Iridescence color={[0.46, 0.46, 0.5]} speed={0.32} amplitude={0.12} mouseReact />
     </Suspense></div>
     <div className="site-grid" ref={grid} />
   </div>;

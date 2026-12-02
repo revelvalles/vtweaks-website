@@ -1,5 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { GamesPage } from '@/components/vtweaks/ContentPages';
-import { pageHead } from '@/lib/metadata';
-export const Route=createFileRoute('/juegos')({head:()=>pageHead('Windows antes de jugar','Casos de uso de ajustes generales de Windows. No son presets por juego ni certificaciones anticheat.'),component:GamesPage});
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+/* 2-dic-2026: la web nueva solo tiene Portada, Cuenta y Legal. Esta dirección vieja manda a la portada. */
+export const Route = createFileRoute("/juegos")({
+  beforeLoad: () => {
+    throw redirect({ to: "/", replace: true });
+  },
+});

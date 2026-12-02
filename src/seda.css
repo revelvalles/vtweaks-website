@@ -1,0 +1,130 @@
+/* Seda negra (2-dic-2026). Última hoja: pone la tipografía, el negro de fondo y las piezas nuevas de la portada.
+   Los colores de las hojas anteriores ya se pasaron a plata con scripts/seda-recolor.mjs. */
+@font-face { font-family: "Archivo"; src: url("/fonts/Archivo-Variable.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Michroma"; src: url("/fonts/michroma-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  --font-sans: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --sd-bg: #020203;
+  --sd-ink: #dedde3;
+  --sd-soft: #a8a7b0;
+  --sd-muted: #74737c;
+  --sd-line: rgba(255, 255, 255, 0.07);
+  --sd-line-2: rgba(255, 255, 255, 0.14);
+  --sd-glint: #a796e6;
+  --sd-wide: "Michroma", "Archivo", system-ui, sans-serif;
+  --sd-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --background: #020203;
+}
+html, body { background: var(--sd-bg); }
+body, body :is(button, input, select, textarea) { font-family: var(--font-sans); }
+::selection { background: rgba(167, 150, 230, 0.3); color: #fff; }
+.site-atmosphere { background: var(--sd-bg); }
+.site-aurora { opacity: 0.2; }
+
+/* Títulos finos y anchos, como los números de la app */
+body :is(h1, h2) { font-weight: 300; font-stretch: 112%; letter-spacing: -0.03em; }
+body #contenido :is(h1, h2) span:not([class]), .sd-hero h1 span { color: var(--sd-muted); }
+body h3 { font-weight: 500; }
+body .gtext { background: none; -webkit-text-fill-color: currentColor; color: var(--sd-muted); animation: none; }
+
+/* Marca */
+.brand { display: inline-flex; align-items: center; gap: 11px; }
+.brand-vt { width: 30px; height: auto; }
+.sd-caps { font-family: var(--sd-wide); font-size: 11px; letter-spacing: 0.42em; text-transform: uppercase; }
+
+/* Botones de la portada y el cierre */
+.sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 99px; font-size: 15px; font-weight: 500; white-space: nowrap; text-decoration: none; transition: transform 180ms var(--sd-out), background-color 200ms ease, border-color 200ms ease; }
+.sd-btn:hover { transform: translateY(-1px); }
+.sd-btn:active { transform: scale(0.97); }
+.sd-btn.sd-solid { background: linear-gradient(180deg, #f1f0f5, #c4c3cc); color: #0a0a0c; box-shadow: inset 0 1px 0 #fff, 0 8px 24px -12px rgba(0, 0, 0, 0.9); }
+.sd-btn.sd-solid:hover { background: linear-gradient(180deg, #fff, #d6d5dd); }
+.sd-btn.sd-ghost { border: 1px solid var(--sd-line-2); color: var(--sd-ink); }
+.sd-btn.sd-ghost:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.04); }
+.sd-btn:focus-visible { outline: 1.5px solid var(--sd-glint); outline-offset: 4px; }
+
+/* Portada: la tela llega hasta arriba, por detrás de la barra */
+.sd-hero { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; min-height: 100svh; margin-top: -94px; color: var(--sd-ink); }
+.sd-silk { position: absolute; inset: 0; z-index: -3; background: var(--sd-bg) url("/seda/fondo-hero.webp") center / cover no-repeat; }
+@media (max-aspect-ratio: 3/4) { .sd-silk { background-image: url("/seda/fondo-hero-movil.webp"); } }
+.sd-torch { position: absolute; left: 0; top: 0; z-index: -2; width: 260vmax; height: 260vmax; margin: -130vmax 0 0 -130vmax; pointer-events: none; will-change: transform; transform: translate3d(64vw, 46vh, 0);
+  background: radial-gradient(closest-side, rgba(2, 2, 3, 0) 0%, rgba(2, 2, 3, 0.18) 12%, rgba(2, 2, 3, 0.62) 26%, rgba(2, 2, 3, 0.8) 42%); }
+.sd-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 28%; z-index: -1; background: linear-gradient(180deg, transparent, var(--sd-bg)); }
+.sd-hero-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; padding-block: 150px 80px; }
+.sd-hero h1 { margin: 0; font-size: clamp(44px, 6.2vw, 88px); line-height: 0.98; letter-spacing: -0.035em; text-wrap: balance; }
+.sd-sub { margin: 28px 0 0; max-width: 40ch; color: var(--sd-soft); font-size: 18px; line-height: 1.6; }
+.sd-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+.sd-fact { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 28px 0 0; color: var(--sd-muted); font-size: 14px; }
+.sd-fact b { color: var(--sd-soft); font-weight: 500; }
+.sd-logo { position: relative; justify-self: center; width: min(560px, 100%); }
+.sd-logo img { display: block; width: 100%; height: auto; filter: drop-shadow(0 30px 44px rgba(0, 0, 0, 0.9)); }
+.sd-logo::after { content: ""; position: absolute; inset: 0 0 auto; aspect-ratio: 1200 / 617; pointer-events: none; opacity: 0;
+  -webkit-mask: url("/seda/logo-vt.webp") center / contain no-repeat; mask: url("/seda/logo-vt.webp") center / contain no-repeat;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.5) 50%, transparent 58%) 120% 0 / 300% 100% no-repeat; }
+.sd-word { margin: 22px -0.7em 0 0; text-align: center; color: var(--sd-muted); letter-spacing: 0.7em; }
+html[data-motion="on"] .sd-logo img { animation: sd-emerge 2200ms var(--sd-out) both; }
+html[data-motion="on"] .sd-logo::after { animation: sd-sheen 1600ms 1400ms ease-out both; }
+html[data-motion="on"] .sd-word { animation: sd-fade 1400ms 900ms var(--sd-out) both; }
+html[data-motion="on"] .sd-hero-copy > * { animation: sd-fade 1100ms var(--sd-out) both; }
+html[data-motion="on"] .sd-hero-copy > :nth-child(2) { animation-delay: 120ms; }
+html[data-motion="on"] .sd-hero-copy > :nth-child(3) { animation-delay: 220ms; }
+html[data-motion="on"] .sd-hero-copy > :nth-child(4) { animation-delay: 320ms; }
+@keyframes sd-emerge { from { opacity: 0; filter: blur(14px) brightness(0.2) drop-shadow(0 30px 44px rgba(0, 0, 0, 0.9)); transform: scale(0.97); } }
+@keyframes sd-sheen { 0% { opacity: 1; background-position: 120% 0; } 100% { opacity: 1; background-position: -20% 0; } }
+@keyframes sd-fade { from { opacity: 0; transform: translateY(10px); } }
+
+/* Lo que Windows corre mientras juegas */
+.sd-split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 80px; align-items: center; }
+.sd-split h2 { margin: 0; font-size: clamp(36px, 4.8vw, 64px); line-height: 1.02; text-wrap: balance; }
+.sd-lead { margin: 22px 0 0; max-width: 48ch; color: var(--sd-soft); font-size: 17px; line-height: 1.6; }
+.sd-bloat { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sd-line); }
+.sd-bloat li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 0; border-bottom: 1px solid var(--sd-line); font-size: 18px; color: var(--sd-ink); }
+.sd-bloat li span { position: relative; transition: color 700ms var(--sd-out); }
+.sd-bloat li span::after { content: ""; position: absolute; left: 0; top: 52%; width: 100%; height: 1px; background: var(--sd-muted); transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--sd-out); }
+.sd-bloat li i { display: flex; align-items: center; gap: 8px; font-style: normal; font-size: 13px; color: var(--sd-soft); transition: color 700ms var(--sd-out); }
+.sd-bloat li i::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--sd-glint); box-shadow: 0 0 0 3px rgba(167, 150, 230, 0.12); transition: background-color 700ms var(--sd-out), box-shadow 700ms var(--sd-out); }
+.sd-bloat li.off span { color: #6b6a73; }
+.sd-bloat li.off span::after { transform: scaleX(1); background: #6b6a73; }
+.sd-bloat li.off i { color: var(--sd-muted); }
+.sd-bloat li.off i::before { background: #3a3940; box-shadow: none; }
+.sd-tally { margin: 26px 0 0; color: var(--sd-soft); font-size: 15px; }
+.sd-tally b { color: var(--sd-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Cierre */
+.sd-close { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; min-height: 80svh; padding: 96px 24px; text-align: center; }
+.sd-close .sd-silk { transform: scaleY(-1); opacity: 0.6; }
+.sd-close::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--sd-bg) 0%, rgba(2, 2, 3, 0.35) 50%, var(--sd-bg) 100%); }
+.sd-close h2 { margin: 0; font-size: clamp(40px, 6vw, 84px); line-height: 1.02; text-wrap: balance; }
+.sd-close p { margin: 20px auto 0; color: var(--sd-soft); }
+.sd-close .sd-btn { margin-top: 36px; }
+
+@media (max-width: 960px) {
+  .sd-hero-in { grid-template-columns: 1fr; gap: 40px; padding-block: 130px 64px; }
+  .sd-logo { order: -1; width: min(420px, 78%); }
+  .sd-split { grid-template-columns: 1fr; gap: 44px; }
+}
+@media (max-width: 520px) {
+  .sd-actions .sd-btn { flex: 1 1 100%; }
+  .sd-bloat li { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .sd-bloat li *, .sd-btn { transition-duration: 0s; } }
+@media (max-width: 640px) { .brand-vt { display: none; } }
+/* la barrita de lectura bajo la cabecera, discreta */
+body .site-header .reading-progress { opacity: 0.35; }
+
+/* Paneles que antes llevaban el degradado morado: ahora son tela negra con un borde fino */
+:root { --aurora-gradient: linear-gradient(180deg, rgba(2, 2, 3, 0.25), rgba(2, 2, 3, 0.7)), #050506 url("/seda/fondo-hero.webp") center / cover no-repeat; }
+body :is(.page-head, .plans-intro).aurora-panel { background: var(--aurora-gradient); animation: none; box-shadow: inset 0 0 0 1px var(--sd-line), 0 24px 60px -30px #000; }
+body .vt-promo-body { background: linear-gradient(90deg, rgba(2, 2, 3, 0.55), rgba(2, 2, 3, 0.2)), #050506 url("/seda/fondo-hero.webp") center / cover no-repeat; animation: none; box-shadow: inset 0 0 0 1px var(--sd-line-2), 0 24px 60px -30px #000; }
+body .vt-promo-aura { display: none; }
+body .vt-promo-ring { opacity: 0.35; }
+body .vt-promo:hover .vt-promo-ring { opacity: 0.7; }
+/* la mascota sale de los encabezados: el logo cromado es la marca */
+body .page-head-mascot { display: none; }
+
+/* El VT cromado toma el lugar de la mascota donde quedaba (cuenta y página no encontrada). La mascota sigue en el código. */
+body .vt-mascot { background: url("/seda/logo-vt.webp") center / contain no-repeat; box-shadow: none; border-radius: 0; animation: none; width: calc(var(--s, 96px) * 1.6); height: calc(var(--s, 96px) * 0.82); filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.9)); }
+body .vt-mascot > *, body .vt-mascot::before, body .vt-mascot::after { display: none; }
+body .login-buddy > * { display: none; }
+body .login-buddy { background: url("/seda/logo-vt.webp") center / contain no-repeat; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.9)); }

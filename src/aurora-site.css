@@ -1,0 +1,1971 @@
+/* Aurora, site-wide (22-oct-2026). Loaded last, after aurora.css. It carries the Aurora look
+   (gradient strokes, glass surfaces, VT) to every page that still had the older flat style, and
+   fixes layout problems found in the review. Specificity, not order, decides: content rules start
+   with #contenido (1,x,x), above the class-only rules in styles/experience/refinement/reference-ui;
+   chrome rules start with `body` plus their class. Motion follows html[data-motion]. */
+:root {
+  --aur-violet: #b6b5bc;
+  --aur-pink: #bebdc2;
+  --aur-gold: #ffd36b;
+  --aur-line: linear-gradient(90deg, #b3b2b9, #c0bfc5 45%, #d3d3d7 75%, #e5e4e7);
+  --aur-glass: linear-gradient(160deg, #ffffff0d, #ffffff04 60%), #0c0c0ccc;
+  --aur-glass-hi: linear-gradient(160deg, #ffffff16, #ffffff06 60%), #100f10e6;
+  --aur-edge: #ffffff17;
+  --aur-edge-hi: #e1e1e455;
+  --aur-glow: 0 18px 50px -26px #b3b2b9aa;
+}
+@property --aur-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes aur-spin {
+  to {
+    --aur-angle: 360deg;
+  }
+}
+@keyframes aur-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -7px 0;
+  }
+  40% {
+    translate: 6px 0;
+  }
+  60% {
+    translate: -4px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}
+@keyframes aur-shake-b {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -7px 0;
+  }
+  40% {
+    translate: 6px 0;
+  }
+  60% {
+    translate: -4px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}
+@keyframes aur-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes aur-pop {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  70% {
+    opacity: 1;
+    scale: 1.15;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes aur-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes aur-blink {
+  0%,
+  92%,
+  100% {
+    scale: 1 1;
+  }
+  95% {
+    scale: 1 0.1;
+  }
+}
+@keyframes aur-bubble {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes aur-heart {
+  0% {
+    opacity: 0;
+    transform: translate(0, 8px) scale(0.5);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--hx, 0px), -46px) scale(1.1);
+  }
+}
+@keyframes aur-dots {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+    opacity: 0.5;
+  }
+  30% {
+    translate: 0 -4px;
+    opacity: 1;
+  }
+}
+@keyframes aur-shimmer {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+@keyframes aur-sweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  55% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  56% {
+    transform-origin: right;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+@keyframes aur-flow {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+/* ---------- Layout fixes ---------- */
+/* The site aurora canvas is 20px wider than a phone; body already clips, html must too. */
+html {
+  overflow-x: clip;
+}
+/* Short pages (administración, recuperar) kept the footer mid-screen. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+body > #contenido {
+  flex: 1 0 auto;
+}
+
+/* Page heads: title | description | VT, VT inside its own column instead of over the corner,
+   and room below so the next block no longer touches the banner. */
+#contenido .page-head.aurora-panel {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) auto;
+  grid-template-areas: "kicker kicker vt" "title text vt";
+  align-items: center;
+  column-gap: 48px;
+  margin-bottom: 34px;
+  padding: 50px 44px 46px 56px;
+}
+#contenido .page-head.aurora-panel > .eyebrow {
+  grid-area: kicker;
+}
+#contenido .page-head.aurora-panel h1 {
+  grid-area: title;
+  padding-right: 0;
+}
+#contenido .page-head.aurora-panel p {
+  grid-area: text;
+  margin: 0;
+}
+#contenido .page-head.aurora-panel .page-head-mascot {
+  grid-area: vt;
+  position: relative;
+  top: auto;
+  right: auto;
+  align-self: center;
+}
+#contenido .legal-back + .page-head.aurora-panel {
+  padding-top: 44px;
+}
+#contenido .plans-intro.aurora-panel {
+  margin-bottom: 34px;
+}
+/* Light that follows the pointer over the banner (aurora-motion.tsx sets --px/--py). */
+#contenido .page-head.aurora-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--px, 70%) var(--py, 30%),
+    #e8e7e955,
+    transparent 65%
+  );
+  transition: opacity 0.4s;
+}
+html[data-motion="on"] #contenido .page-head.aurora-panel:hover::after {
+  opacity: 1;
+}
+@media (max-width: 900px) {
+  #contenido .page-head.aurora-panel {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "kicker vt" "title vt" "text text";
+    row-gap: 14px;
+    padding: 40px 30px 34px;
+  }
+}
+@media (max-width: 640px) {
+  #contenido .page-head.aurora-panel {
+    grid-template-areas: "kicker vt" "title title" "text text";
+    padding: 28px 22px 26px;
+    margin-bottom: 24px;
+    column-gap: 16px;
+  }
+  #contenido .page-head.aurora-panel .page-head-mascot {
+    --s: 50px !important;
+  }
+}
+
+/* ---------- Section headings ---------- */
+#contenido .eyebrow {
+  letter-spacing: 0.14em;
+}
+#contenido .section-head .eyebrow,
+#contenido .faq-intro .eyebrow,
+#contenido .story-copy .eyebrow,
+#contenido .account-side > .eyebrow {
+  width: max-content;
+  max-width: 100%;
+  background: var(--aur-line);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+/* A short aurora stroke under section titles; aurora-motion draws it when it enters the view. */
+#contenido .section-head h2,
+#contenido .faq-intro h2 {
+  position: relative;
+}
+#contenido .section-head h2::after,
+#contenido .faq-intro h2::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin-top: 16px;
+  border-radius: 99px;
+  background: var(--aur-line);
+  box-shadow: 0 0 14px #c0bfc588;
+  transform-origin: left;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+}
+html[data-motion="on"] #contenido [data-aur-in="out"] :is(h2)::after,
+html[data-motion="on"] #contenido h2[data-aur-in="out"]::after {
+  transform: scaleX(0);
+}
+
+/* ---------- Glass surfaces ---------- */
+/* One recipe for cards: glass fill, hairline edge, aurora light under the pointer (--mx/--my set by
+   aurora-motion.tsx) and an aurora edge on hover. */
+#contenido
+  :is(
+    .guide-row,
+    .process-item,
+    .release-entry,
+    .limit-card,
+    .reading-card,
+    .free-plan-note,
+    .account-side,
+    .legal-card,
+    .comparison-scroll,
+    .reading-layout > aside,
+    .faq-items .faq-item,
+    .faq-items details
+  ) {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--aur-edge);
+  border-radius: 20px;
+  background: var(--aur-glass);
+  box-shadow: inset 0 1px 0 #ffffff0d;
+  transition:
+    border-color 0.3s,
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s,
+    background 0.3s;
+}
+#contenido
+  :is(
+    .guide-row,
+    .process-item,
+    .release-entry,
+    .limit-card,
+    .reading-card,
+    .legal-card,
+    .faq-items .faq-item,
+    .faq-items details
+  )::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 0%),
+    #c9c8cd2e,
+    transparent 62%
+  );
+  transition: opacity 0.35s;
+}
+#contenido
+  :is(
+    .guide-row,
+    .process-item,
+    .release-entry,
+    .limit-card,
+    .reading-card,
+    .legal-card,
+    .faq-items .faq-item,
+    .faq-items details
+  ):hover {
+  border-color: var(--aur-edge-hi);
+  box-shadow:
+    inset 0 1px 0 #ffffff14,
+    var(--aur-glow);
+  transform: translateY(-3px);
+}
+#contenido
+  :is(
+    .guide-row,
+    .process-item,
+    .release-entry,
+    .limit-card,
+    .reading-card,
+    .legal-card,
+    .faq-items .faq-item,
+    .faq-items details
+  ):hover::before {
+  opacity: 1;
+}
+html[data-motion="off"]
+  #contenido
+  :is(
+    .guide-row,
+    .process-item,
+    .release-entry,
+    .limit-card,
+    .reading-card,
+    .legal-card,
+    .faq-items .faq-item,
+    .faq-items details
+  ):hover {
+  transform: none;
+}
+
+/* Guides (guías, ayuda): two columns of cards with a gap instead of hairlines touching. */
+#contenido .guide-list {
+  gap: 14px 16px;
+}
+#contenido .guide-row {
+  padding: 22px 24px;
+  border-top-width: 1px;
+}
+#contenido .guide-row > span {
+  color: #e9e9eb;
+  letter-spacing: 0.04em;
+}
+#contenido .guide-row h2 svg {
+  transition: transform 0.3s;
+}
+#contenido .guide-row:hover h2 {
+  color: #fff;
+}
+#contenido .guide-row:hover h2 svg {
+  transform: translate(3px, -3px);
+  color: var(--aur-pink);
+}
+
+/* Search boxes (guías, ayuda): the input fills the box. */
+#contenido .help-search {
+  max-width: 640px;
+  margin: 0 0 22px;
+  padding: 0 18px;
+  border: 1px solid var(--aur-edge);
+  border-radius: 16px;
+  background: var(--aur-glass);
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+#contenido .help-search input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: 0;
+}
+#contenido .help-search:focus-within {
+  border-color: #e1e1e499;
+  box-shadow:
+    0 0 0 4px #b6b5bc33,
+    var(--aur-glow);
+}
+#contenido .help-search svg {
+  color: #e9e9eb;
+}
+#contenido .guide-filters button[aria-pressed="true"],
+#contenido .guide-filters button[data-state="on"] {
+  background: linear-gradient(110deg, #84828d, #87868f);
+  color: #fff;
+  box-shadow: 0 6px 18px -8px #87868f;
+}
+
+/* Process steps (cómo funciona, juegos): numbered aurora badges joined by a line that fills. */
+#contenido .process-list {
+  gap: 16px;
+}
+#contenido .process-item {
+  padding: 22px 22px 24px;
+  border-top-width: 1px;
+}
+#contenido .process-item > span {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #84828d, #a7a6ad);
+  box-shadow: 0 8px 20px -8px #a7a6ad;
+  color: #fff;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#contenido .process-item h2 {
+  margin-top: 16px;
+}
+
+/* Notes: an aurora bar instead of the flat violet line. */
+#contenido .info-note {
+  position: relative;
+  border: 1px solid var(--aur-edge);
+  border-left: 0;
+  border-radius: 14px;
+  padding-left: 24px;
+  background: var(--aur-glass);
+  overflow: hidden;
+}
+#contenido .info-note::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(#b3b2b9, #d3d3d7);
+}
+
+/* FAQ: separate glass items; the chevron turns and the open item glows. */
+#contenido .faq-items {
+  display: grid;
+  gap: 10px;
+}
+#contenido .faq-items :is(.faq-item, details) {
+  padding: 0;
+  border-bottom-width: 1px;
+  overflow: hidden;
+}
+#contenido .faq-items :is(.faq-trigger, summary) {
+  padding: 18px 20px;
+}
+#contenido .faq-items .faq-answer,
+#contenido .faq-items details > p {
+  padding: 0 20px;
+}
+#contenido .faq-items .faq-answer > div > p,
+#contenido .faq-items .faq-answer p {
+  color: #dfdfe0;
+}
+#contenido .faq-items :is(.faq-item[data-state="open"], details[open]) {
+  border-color: #e1e1e466;
+  background: var(--aur-glass-hi);
+  box-shadow: var(--aur-glow);
+}
+#contenido .faq-items .faq-item[data-state="open"] .faq-trigger {
+  color: #fff;
+}
+
+/* Plans: room between cards and the banner; free plan and comparison as glass panels. */
+#contenido .plan-grid {
+  gap: 18px;
+}
+#contenido .free-plan-note {
+  padding: 20px 24px;
+  border-radius: 20px;
+}
+#contenido .comparison-scroll {
+  padding: 6px;
+  border-radius: 22px;
+}
+#contenido .comparison {
+  border-radius: 16px;
+  overflow: hidden;
+}
+#contenido .comparison th {
+  background: #ffffff0a;
+}
+#contenido .comparison tbody tr {
+  transition: background 0.2s;
+}
+#contenido .comparison tbody tr:hover {
+  background: #b6b5bc14;
+}
+
+/* Reading pages (disponibilidad, cómo funciona, legal): side index as a glass card. */
+#contenido .reading-layout > aside {
+  padding: 20px;
+  height: max-content;
+  border-right: 1px solid var(--aur-edge);
+}
+#contenido .release-entry {
+  padding: 26px 28px;
+  border-top-width: 1px;
+  margin-top: 14px;
+}
+#contenido .release-entry h2 {
+  background: var(--aur-line);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  width: max-content;
+}
+
+/* Legal index cards: aurora icon chips. */
+#contenido .legal-card {
+  border-radius: 22px;
+}
+#contenido .legal-card-top > svg:first-child {
+  padding: 7px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #84828daa, #a7a6adaa);
+  color: #fff;
+}
+
+/* Primary buttons: aurora gradient with a passing shine. Variant classes come from ui/button. */
+#contenido :is(button, a):is(.bg-primary, .bg-foreground),
+body .site-header .availability-nav {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0;
+  background: linear-gradient(110deg, #84828d, #87868f 55%, #a7a6ad);
+  background-size: 160% 100%;
+  color: #fff;
+  box-shadow:
+    0 10px 26px -12px #87868f,
+    inset 0 1px 0 #ffffff40;
+  transition:
+    background-position 0.5s,
+    box-shadow 0.3s,
+    transform 0.2s;
+}
+#contenido :is(button, a):is(.bg-primary, .bg-foreground):hover,
+body .site-header .availability-nav:hover {
+  background-position: 100% 0;
+  box-shadow:
+    0 14px 34px -12px #a7a6ad,
+    inset 0 1px 0 #ffffff55;
+}
+#contenido :is(button, a):is(.bg-primary, .bg-foreground)::after,
+body .site-header .availability-nav::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  z-index: -1;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, #ffffff55, transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+html[data-motion="on"] #contenido :is(button, a):is(.bg-primary, .bg-foreground):hover::after,
+html[data-motion="on"] body .site-header .availability-nav:hover::after {
+  animation: aur-shimmer 0.9s ease;
+}
+#contenido :is(button, a).bg-primary:disabled {
+  opacity: 0.6;
+}
+
+/* ---------- Header and footer ---------- */
+body .site-header .reading-progress {
+  background: var(--aur-line);
+  box-shadow: 0 0 10px #c0bfc5;
+}
+body .site-footer {
+  position: relative;
+}
+body .site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--aur-line);
+  background-size: 200% 100%;
+  opacity: 0.8;
+}
+html[data-motion="on"] body .site-footer::before {
+  animation: aur-flow 8s linear infinite;
+}
+body .site-footer .footer-top {
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--aur-edge);
+}
+body .site-footer .footer-top nav {
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+body .site-footer .footer-legal {
+  align-items: center;
+  padding-top: 16px;
+}
+body .site-footer :is(.footer-top nav, .footer-legal) a {
+  position: relative;
+  transition: color 0.2s;
+}
+body .site-footer :is(.footer-top nav, .footer-legal) a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 1px;
+  background: var(--aur-line);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+body .site-footer :is(.footer-top nav, .footer-legal) a:hover {
+  color: #fff;
+}
+body .site-footer :is(.footer-top nav, .footer-legal) a:hover::after {
+  transform: scaleX(1);
+}
+body .site-footer .footer-bottom {
+  align-items: center;
+}
+
+/* Route change: a thin aurora line crosses the top of the page (aurora-motion.tsx). */
+.aur-route-line {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+  background: var(--aur-line);
+  box-shadow: 0 0 14px #c0bfc5;
+  transform: scaleX(0);
+}
+.aur-route-line.is-running {
+  animation: aur-sweep 0.9s cubic-bezier(0.6, 0.05, 0.3, 1);
+}
+
+/* Soft aurora light that follows the pointer across the dark page (fine pointers, motion on). */
+.aur-cursor-light {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, #b6b5bc1f, #bebdc20f 40%, transparent 70%);
+  transform: translate(var(--cx, -999px), var(--cy, -999px));
+  transition: opacity 0.6s;
+  opacity: 0;
+}
+html[data-motion="on"] .aur-cursor-light.is-on {
+  opacity: 1;
+}
+
+/* ---------- Account: sign-in card ---------- */
+#contenido .account-grid {
+  gap: 28px;
+  align-items: stretch;
+}
+#contenido .account-form {
+  position: relative;
+  isolation: isolate;
+  max-width: none;
+  padding: 30px 32px 32px;
+  border: 1px solid var(--aur-edge);
+  border-radius: 26px;
+  background: var(--aur-glass-hi);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 30px 70px -40px #b3b2b9;
+  overflow: hidden;
+}
+/* A slow aurora rim around the sign-in card. */
+#contenido .account-form.account-flow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--aur-angle),
+    #b3b2b900 0deg,
+    #b3b2b9 60deg,
+    #d3d3d7 120deg,
+    #e5e4e700 180deg,
+    #b3b2b900 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.7;
+}
+html[data-motion="on"] #contenido .account-form.account-flow::before {
+  animation: aur-spin 7s linear infinite;
+}
+/* Two identical keyframes so each new error restarts the shake. */
+#contenido .account-form.is-shaking-a {
+  animation: aur-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+#contenido .account-form.is-shaking-b {
+  animation: aur-shake-b 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+html[data-motion="off"] #contenido .account-form:is(.is-shaking-a, .is-shaking-b) {
+  animation: none;
+}
+
+/* Mode switch with a sliding pill. */
+#contenido .account-mode {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 4px;
+  border: 1px solid var(--aur-edge);
+  border-radius: 14px;
+  background: #080808aa;
+}
+#contenido .account-mode::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 10px;
+  background: linear-gradient(110deg, #84828d, #87868f 60%, #a7a6ad);
+  box-shadow: 0 8px 22px -10px #a7a6ad;
+  transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+#contenido .account-mode[data-mode="register"]::before {
+  transform: translateX(100%);
+}
+#contenido .account-mode button {
+  position: relative;
+  z-index: 1;
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent !important;
+  color: #cececf;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: none;
+  transition: color 0.3s;
+}
+#contenido .account-mode button[aria-pressed="true"] {
+  color: #fff;
+}
+#contenido .account-form h2 {
+  margin-top: 22px;
+}
+
+/* Fields: glass inputs with an aurora focus ring; e-mail shows a check when it looks valid. */
+#contenido .account-form .field > label {
+  color: #efeff0;
+}
+#contenido .account-form :is(input:not([type="checkbox"]), select) {
+  min-height: 48px;
+  border: 1px solid #ffffff1f;
+  border-radius: 12px;
+  background: #080808cc;
+  color: #efeff0;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.25s,
+    background 0.2s;
+}
+#contenido .account-form :is(input:not([type="checkbox"]), select):hover {
+  border-color: #ffffff38;
+}
+#contenido .account-form :is(input:not([type="checkbox"]), select):focus {
+  outline: none;
+  border-color: #e1e1e4;
+  background: #0b0b0ccc;
+  box-shadow:
+    0 0 0 4px #b6b5bc2e,
+    0 10px 30px -18px #c0bfc5;
+}
+#contenido .account-form .input-wrap {
+  position: relative;
+  display: flex;
+}
+#contenido .account-form .input-wrap input {
+  width: 100%;
+  padding-right: 44px;
+}
+#contenido .account-form .input-ok {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #34d39940;
+  color: #8ff0c4;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.25s,
+    scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  pointer-events: none;
+}
+#contenido .account-form .input-wrap[data-valid] .input-ok {
+  opacity: 1;
+  scale: 1;
+}
+#contenido .account-form .input-wrap[data-valid] input {
+  border-color: #8ff0c455;
+}
+#contenido .account-form .password-wrap button {
+  top: 50%;
+  translate: 0 -50%;
+  border-radius: 10px;
+  color: #e9e9eb;
+}
+#contenido .account-form .caps-hint {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: #ffd36b1f;
+  color: #ffd36b;
+  font-size: 11px;
+  animation: aur-bubble 0.25s ease;
+}
+#contenido .account-form .caps-hint::before {
+  content: "⇪";
+}
+#contenido .account-form .pw-strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+#contenido .account-form .pw-strength > span {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  flex: 1;
+}
+#contenido .account-form .pw-strength i {
+  height: 4px;
+  border-radius: 99px;
+  background: #ffffff1a;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+#contenido .account-form .pw-strength small {
+  flex: none;
+  min-width: 140px;
+  text-align: right;
+  font-size: 11px;
+  color: #dfdfe0;
+}
+#contenido .account-form .pw-strength[data-level="1"] i:nth-child(-n + 1) {
+  background: #ff7a8a;
+  box-shadow: 0 0 8px #ff7a8a88;
+}
+#contenido .account-form .pw-strength[data-level="2"] i:nth-child(-n + 2) {
+  background: #ffb35c;
+  box-shadow: 0 0 8px #ffb35c88;
+}
+#contenido .account-form .pw-strength[data-level="3"] i:nth-child(-n + 3) {
+  background: #e1e1e4;
+  box-shadow: 0 0 8px #e1e1e488;
+}
+#contenido .account-form .pw-strength[data-level="4"] i {
+  background: linear-gradient(90deg, #8ff0c4, #e1e1e4);
+  box-shadow: 0 0 8px #8ff0c488;
+}
+#contenido .account-form .match-hint {
+  margin: -6px 0 6px;
+  font-size: 12px;
+  color: #e8e7e9;
+  transition: color 0.2s;
+}
+#contenido .account-form .match-hint[data-ok] {
+  color: #8ff0c4;
+}
+#contenido .account-form .match-hint::before {
+  content: "✕ ";
+}
+#contenido .account-form .match-hint[data-ok]::before {
+  content: "✓ ";
+}
+#contenido .account-form .form-submit {
+  height: 50px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 650;
+}
+#contenido .account-form .form-submit[aria-busy="true"]::after {
+  animation: aur-shimmer 1.1s linear infinite;
+}
+#contenido .account-form .form-error {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #ff7a8a55;
+  border-radius: 12px;
+  background: #ff7a8a14;
+  color: #efeff0;
+}
+#contenido .account-form .form-notice {
+  border: 1px solid #8ff0c444;
+  border-left: 1px solid #8ff0c444;
+  border-radius: 12px;
+  background: #8ff0c414;
+  color: #d6fbe9;
+}
+html[data-motion="on"] #contenido .account-form .account-step {
+  animation: aur-step-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Register stepper: the line between steps fills as you advance. */
+#contenido .account-form .stepper span {
+  border-color: #ffffff2a;
+  background: #080808;
+  color: #cececf;
+  font-weight: 650;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+#contenido .account-form .stepper .current {
+  border-color: transparent;
+  background: linear-gradient(135deg, #84828d, #a7a6ad);
+  color: #fff;
+  box-shadow: 0 6px 18px -6px #a7a6ad;
+}
+#contenido .account-form .stepper i {
+  position: relative;
+  height: 3px;
+  border-radius: 99px;
+  background: #ffffff1a;
+  overflow: hidden;
+}
+#contenido .account-form .stepper i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--aur-line);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#contenido .account-form .stepper[data-step="1"] i:first-of-type::after,
+#contenido .account-form .stepper[data-step="2"] i::after {
+  transform: scaleX(1);
+}
+#contenido .account-form .stepper[data-step="1"] span:first-child,
+#contenido .account-form .stepper[data-step="2"] span:not(.current) {
+  border-color: #e1e1e488;
+  color: #fff;
+}
+
+/* Side panel next to the form. */
+#contenido .account-side {
+  padding: 30px 32px;
+  border-radius: 26px;
+}
+#contenido .account-side .check-list li {
+  padding: 8px 0;
+}
+#contenido .account-side .check-list svg {
+  padding: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  background: #b6b5bc33;
+  color: #efeff0;
+}
+
+/* VT on the sign-in card. */
+#contenido .login-buddy {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 92px;
+  margin: -6px 0 18px;
+}
+#contenido .login-buddy-halo {
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin-top: -60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #c9c8cd40, transparent 65%);
+  pointer-events: none;
+}
+#contenido .login-buddy-body {
+  --s: 76px;
+  position: relative;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 40%;
+  background: radial-gradient(
+    circle at 30% 14%,
+    #efeff0,
+    #cfced2 28%,
+    #a6a5ac 48%,
+    #57565d 80%,
+    #131313
+  );
+  box-shadow:
+    inset 0 2px 3px #ffffff90,
+    inset 0 -6px 10px #26262870,
+    0 12px 22px #27262a66,
+    0 0 26px #ffffff2a;
+  transition:
+    filter 0.4s,
+    transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+html[data-motion="on"] #contenido .login-buddy-body {
+  animation: aur-float 4.5s ease-in-out infinite;
+}
+#contenido .login-buddy-eyes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36%;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  transform: translate(var(--ex, 0px), var(--ey, 0px));
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#contenido .login-buddy-eyes i {
+  display: block;
+  width: 7px;
+  height: 16px;
+  border-radius: 99px;
+  background: #efeff0;
+  box-shadow: 0 0 6px #fff6;
+  transition:
+    height 0.25s,
+    border-radius 0.25s,
+    margin 0.25s,
+    opacity 0.2s;
+}
+html[data-motion="on"] #contenido .login-buddy-eyes i {
+  animation: aur-blink 5.5s ease-in-out infinite;
+}
+#contenido .login-buddy-blush {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 60%;
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+#contenido .login-buddy-blush i {
+  width: 10px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d3d3d799;
+  filter: blur(1px);
+}
+#contenido .login-buddy-paws {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+#contenido .login-buddy-paws i {
+  width: 26px;
+  height: 22px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 40% 30%, #efeff0, #b2b1b7 70%);
+  box-shadow:
+    inset 0 -3px 5px #57565d88,
+    0 4px 8px #27262a66;
+  transform: translateY(14px);
+  opacity: 0;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.2s;
+}
+#contenido .login-buddy-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  display: flex;
+  gap: 4px;
+  translate: -50% 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#contenido .login-buddy-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+}
+#contenido .login-buddy-hearts {
+  position: absolute;
+  left: 26px;
+  top: 6px;
+  pointer-events: none;
+}
+#contenido .login-buddy-hearts i {
+  position: absolute;
+  color: #d3d3d7;
+  font-style: normal;
+  font-size: 14px;
+  opacity: 0;
+}
+#contenido .login-buddy-bubble {
+  position: relative;
+  max-width: 100%;
+  padding: 9px 14px;
+  border: 1px solid #ffffff22;
+  border-radius: 14px 14px 14px 4px;
+  background: #ffffff10;
+  color: #efeff0;
+  font-size: 13px;
+  line-height: 1.4;
+  backdrop-filter: blur(6px);
+}
+html[data-motion="on"] #contenido .login-buddy-bubble {
+  animation: aur-bubble 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* read: the eyes look down and move along the e-mail as it is typed. */
+#contenido .login-buddy[data-mood="read"] .login-buddy-eyes {
+  transform: translate(calc(-7px + var(--look) * 14px), 5px);
+}
+#contenido .login-buddy[data-mood="read"][data-valid] .login-buddy-blush {
+  opacity: 1;
+}
+/* cover: paws come up over the eyes. */
+#contenido .login-buddy[data-mood="cover"] .login-buddy-paws {
+  bottom: auto;
+  top: 26%;
+  gap: 2px;
+}
+#contenido .login-buddy[data-mood="cover"] .login-buddy-paws i {
+  opacity: 1;
+  transform: none;
+}
+#contenido .login-buddy[data-mood="cover"] .login-buddy-eyes i {
+  opacity: 0;
+}
+/* peek: one paw drops and one eye looks through. */
+#contenido .login-buddy[data-mood="peek"] .login-buddy-paws {
+  bottom: auto;
+  top: 26%;
+  gap: 2px;
+}
+#contenido .login-buddy[data-mood="peek"] .login-buddy-paws i {
+  opacity: 1;
+  transform: none;
+}
+#contenido .login-buddy[data-mood="peek"] .login-buddy-paws i:last-child {
+  transform: translate(8px, 22px) rotate(20deg);
+}
+#contenido .login-buddy[data-mood="peek"] .login-buddy-eyes {
+  transform: translate(4px, 1px);
+}
+#contenido .login-buddy[data-mood="peek"] .login-buddy-eyes i:first-child {
+  opacity: 0;
+}
+/* think: eyes up, dots. */
+#contenido .login-buddy[data-mood="think"] .login-buddy-eyes {
+  transform: translate(5px, -5px);
+}
+#contenido .login-buddy[data-mood="think"] .login-buddy-eyes i {
+  height: 12px;
+}
+#contenido .login-buddy[data-mood="think"] .login-buddy-dots {
+  opacity: 1;
+}
+html[data-motion="on"] #contenido .login-buddy[data-mood="think"] .login-buddy-dots i {
+  animation: aur-dots 0.9s ease-in-out infinite;
+}
+#contenido .login-buddy[data-mood="think"] .login-buddy-dots i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+#contenido .login-buddy[data-mood="think"] .login-buddy-dots i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+/* sad: droopy eyes, colder body. */
+#contenido .login-buddy[data-mood="sad"] .login-buddy-body {
+  filter: saturate(0.6) hue-rotate(-18deg);
+}
+#contenido .login-buddy[data-mood="sad"] .login-buddy-eyes {
+  transform: translate(0, 4px);
+}
+#contenido .login-buddy[data-mood="sad"] .login-buddy-eyes i {
+  height: 8px;
+  border-radius: 2px 2px 99px 99px;
+  margin-top: 5px;
+}
+#contenido .login-buddy[data-mood="sad"] .login-buddy-bubble {
+  border-color: #ff7a8a55;
+  background: #ff7a8a14;
+  color: #efeff0;
+}
+/* happy: ^^ eyes, blush and hearts. */
+#contenido .login-buddy[data-mood="happy"] .login-buddy-body {
+  transform: scale(1.06);
+}
+#contenido .login-buddy[data-mood="happy"] .login-buddy-eyes i {
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 99px 99px 2px 2px;
+}
+#contenido .login-buddy[data-mood="happy"] .login-buddy-blush {
+  opacity: 1;
+}
+#contenido .login-buddy[data-mood="happy"] .login-buddy-bubble {
+  border-color: #8ff0c455;
+  background: #8ff0c414;
+  color: #d6fbe9;
+}
+html[data-motion="on"] #contenido .login-buddy[data-mood="happy"] .login-buddy-hearts i {
+  animation: aur-heart 1.6s ease-out infinite;
+}
+#contenido .login-buddy[data-mood="happy"] .login-buddy-hearts i:nth-child(2) {
+  --hx: -18px;
+  left: -10px;
+  animation-delay: 0.5s;
+}
+#contenido .login-buddy[data-mood="happy"] .login-buddy-hearts i:nth-child(3) {
+  --hx: 14px;
+  left: 14px;
+  animation-delay: 1s;
+}
+
+/* Welcome after signing in. */
+#contenido .account-welcome {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 24px;
+  border-radius: 22px;
+  color: #fff;
+  background: var(
+    --aurora-gradient,
+    linear-gradient(110deg, #63626a, #84828d 34%, #87868f 66%, #a7a6ad)
+  );
+  box-shadow: 0 24px 50px -28px #84828d;
+  animation: aur-pop 0.6s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+#contenido .account-welcome .login-buddy {
+  margin: 0;
+  min-height: 0;
+}
+#contenido .account-welcome .login-buddy-bubble {
+  display: none;
+}
+#contenido .account-welcome .login-buddy-body {
+  --s: 56px;
+}
+#contenido .account-welcome strong {
+  display: block;
+  font-size: 18px;
+}
+#contenido .account-welcome span {
+  color: #efeff0d6;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  #contenido .account-form {
+    padding: 24px 20px 26px;
+    border-radius: 22px;
+  }
+  #contenido .account-side {
+    padding: 24px 20px;
+  }
+  #contenido .login-buddy-body {
+    --s: 62px;
+  }
+  #contenido .account-form .pw-strength small {
+    min-width: 0;
+  }
+}
+
+/* ---------- Not found / error pages ---------- */
+.aur-404 {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  padding: 48px 16px;
+  text-align: center;
+}
+.aur-404 .vt-mascot {
+  margin: 0 auto 22px;
+}
+.aur-404 h1 {
+  font-size: clamp(64px, 12vw, 128px);
+  line-height: 1;
+  background: var(--aur-line);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------- Pages that kept the older flat look (23-oct-2026) ---------- */
+/* Secondary buttons (outline variant): glass with an aurora edge on hover. */
+#contenido :is(button, a).border-input {
+  border-color: #ffffff26;
+  border-radius: 12px;
+  background: #ffffff0a;
+  color: #efeff0;
+  box-shadow: inset 0 1px 0 #ffffff12;
+  transition:
+    border-color 0.25s,
+    background 0.25s,
+    box-shadow 0.3s,
+    color 0.2s;
+}
+#contenido :is(button, a).border-input:hover {
+  border-color: #e1e1e488;
+  background: #b6b5bc1f;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 #ffffff1a,
+    var(--aur-glow);
+}
+#contenido :is(button, a).border-input svg {
+  transition: transform 0.3s;
+}
+#contenido :is(button, a).border-input:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* Price cards: glass "Probar pago"; the featured card gets the aurora button. */
+#contenido .paid-plans .purchase-action > button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 48px;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  background: #ffffff0a;
+  color: #efeff0;
+  font-weight: 650;
+  box-shadow: inset 0 1px 0 #ffffff12;
+  transition:
+    border-color 0.25s,
+    background 0.4s,
+    background-position 0.5s,
+    box-shadow 0.3s;
+}
+#contenido .paid-plans .purchase-action > button:hover {
+  border-color: #e1e1e488;
+  background-color: #b6b5bc24;
+  box-shadow:
+    inset 0 1px 0 #ffffff1a,
+    var(--aur-glow);
+}
+#contenido .paid-plans .premium .purchase-action > button {
+  border: 0;
+  background: linear-gradient(110deg, #84828d, #87868f 55%, #a7a6ad);
+  background-size: 160% 100%;
+  color: #fff;
+  box-shadow:
+    0 12px 30px -12px #a7a6ad,
+    inset 0 1px 0 #ffffff40;
+}
+#contenido .paid-plans .premium .purchase-action > button:hover {
+  background-position: 100% 0;
+  box-shadow:
+    0 16px 36px -12px #a7a6ad,
+    inset 0 1px 0 #ffffff55;
+}
+#contenido .paid-plans .purchase-action > button::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  z-index: -1;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, #ffffff40, transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+html[data-motion="on"] #contenido .paid-plans .purchase-action > button:hover::after {
+  animation: aur-shimmer 0.9s ease;
+}
+#contenido .paid-plans .purchase-action > button svg {
+  transition: transform 0.3s;
+}
+#contenido .paid-plans .purchase-action > button:hover svg {
+  transform: translate(2px, -2px);
+}
+/* Free plan: aligned row with a small aurora tag. */
+#contenido .free-plan-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+#contenido .free-plan-note strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+#contenido .free-plan-note strong::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8ff0c4, #e1e1e4);
+  box-shadow: 0 0 10px #8ff0c4;
+}
+
+/* Comparison: the Premium column carries a soft aurora tint and a glowing header. */
+#contenido .comparison {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+#contenido .comparison thead th {
+  padding-block: 18px;
+  background: #080808cc;
+  color: #efeff0;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+#contenido .comparison tbody th[scope="row"] {
+  background: transparent;
+  color: #efeff0;
+}
+#contenido .comparison :is(th, td) {
+  border-bottom: 1px solid #ffffff12;
+}
+#contenido .comparison tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+#contenido .comparison :is(th, td):nth-child(3) {
+  background: linear-gradient(180deg, #b6b5bc1a, #a7a6ad0f);
+  color: #efeff0;
+}
+#contenido .comparison thead th:nth-child(3) {
+  position: relative;
+  background: linear-gradient(110deg, #84828dcc, #87868fcc 60%, #a7a6adcc);
+  color: #fff;
+}
+#contenido .comparison tbody td {
+  color: #dfdfe0;
+  transition: color 0.2s;
+}
+#contenido .comparison tbody tr:hover :is(th, td) {
+  color: #fff;
+}
+#contenido .comparison tbody tr:hover td:nth-child(3) {
+  background: linear-gradient(180deg, #b6b5bc33, #a7a6ad1f);
+}
+
+/* Licences (planes): text with room, not a narrow column against an empty side. */
+#contenido .license-section .reading-body {
+  max-width: 860px;
+}
+#contenido .license-section .reading-body p {
+  color: #dfdfe0;
+}
+
+/* Reading layouts (cómo funciona, disponibilidad): sticky glass index + cards instead of a narrow text column. */
+#contenido .reading-layout {
+  align-items: start;
+}
+/* Doubled class: the glass recipe above sets position: relative with a higher specificity. */
+#contenido .reading-layout.reading-layout > aside {
+  position: sticky;
+  top: 108px;
+  display: grid;
+  gap: 4px;
+}
+#contenido .reading-layout > aside > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  color: #efeff0;
+  font-size: 13px;
+}
+#contenido .reading-layout > aside > span svg {
+  flex: none;
+  padding: 5px;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: #b6b5bc33;
+  color: #efeff0;
+}
+#contenido .reading-layout > aside > span:first-child {
+  color: #fff;
+  font-weight: 650;
+}
+#contenido .reading-body.limit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: none;
+}
+#contenido .reading-body.reading-cards {
+  display: grid;
+  gap: 16px;
+  max-width: none;
+}
+#contenido :is(.limit-card, .reading-card) {
+  padding: 24px 26px 26px;
+  border-radius: 22px;
+}
+#contenido :is(.limit-card, .reading-card) h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+#contenido :is(.limit-card, .reading-card) p {
+  margin: 0;
+  color: #dfdfe0;
+  font-size: 14px;
+  line-height: 1.65;
+}
+#contenido .reading-card p + p,
+#contenido .reading-card ul + p {
+  margin-top: 14px;
+}
+#contenido .limit-card h2::before {
+  content: "";
+  display: block;
+  width: 34px;
+  height: 3px;
+  margin-bottom: 16px;
+  border-radius: 99px;
+  background: var(--aur-line);
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#contenido .limit-card:hover h2::before {
+  width: 64px;
+}
+@media (max-width: 900px) {
+  #contenido .reading-layout.reading-layout > aside {
+    position: relative;
+    top: auto;
+  }
+  #contenido .reading-body.limit-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Release notes: aurora bullets. */
+#contenido .release-entry ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#contenido .release-entry li {
+  position: relative;
+  padding-left: 20px;
+  color: #dfdfe0;
+}
+#contenido .release-entry li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #b3b2b9, #d3d3d7);
+  box-shadow: 0 0 8px #c0bfc5;
+}
+
+/* "Ver la referencia de escritorio original": a glass disclosure with a turning chevron. */
+#contenido details.desktop-ref {
+  margin-top: 18px;
+  border: 1px solid var(--aur-edge);
+  border-radius: 18px;
+  background: var(--aur-glass);
+  overflow: hidden;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+#contenido details.desktop-ref:hover,
+#contenido details.desktop-ref[open] {
+  border-color: var(--aur-edge-hi);
+  box-shadow: var(--aur-glow);
+}
+#contenido details.desktop-ref > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  cursor: pointer;
+  list-style: none;
+  color: #efeff0;
+  font-weight: 600;
+}
+#contenido details.desktop-ref > summary::-webkit-details-marker {
+  display: none;
+}
+#contenido details.desktop-ref > summary svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: #e9e9eb;
+  transition: rotate 0.3s;
+}
+#contenido details.desktop-ref[open] > summary svg {
+  rotate: 180deg;
+}
+#contenido details.desktop-ref > img {
+  display: block;
+  width: calc(100% - 44px);
+  margin: 0 22px;
+}
+#contenido details.desktop-ref > p {
+  margin: 12px 22px 20px;
+}
+
+/* Home: closing band as an aurora panel with a slow rim. */
+#contenido .availability-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--aur-edge);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 60% 120% at 0% 0%, #b3b2b938, transparent 60%),
+    radial-gradient(ellipse 50% 120% at 100% 100%, #a7a6ad2e, transparent 60%), var(--aur-glass);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 30px 80px -50px #b3b2b9;
+}
+#contenido .availability-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--aur-angle),
+    #b3b2b900 0deg,
+    #b3b2b9 60deg,
+    #d3d3d7 120deg,
+    #e5e4e700 180deg,
+    #b3b2b900 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.6;
+  pointer-events: none;
+}
+html[data-motion="on"] #contenido .availability-band::before {
+  animation: aur-spin 9s linear infinite;
+}
+#contenido .availability-band h2 {
+  color: #fff;
+}
+#contenido .availability-band > :is(a, button) {
+  flex: none;
+  min-height: 46px;
+  padding-inline: 22px;
+  border-radius: 14px;
+}
+
+/* Legal documents: index as a glass card that marks the section being read (aurora-motion.tsx). */
+#contenido .legal-sidebar nav {
+  padding: 18px 14px;
+  border: 1px solid var(--aur-edge);
+  border-radius: 20px;
+  background: var(--aur-glass);
+}
+#contenido .legal-sidebar .eyebrow {
+  background: var(--aur-line);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  width: max-content;
+}
+#contenido .legal-sidebar a {
+  position: relative;
+  padding: 8px 10px;
+  border-radius: 10px;
+  transition:
+    color 0.2s,
+    background 0.25s;
+}
+#contenido .legal-sidebar a:hover {
+  background: #b6b5bc1a;
+  color: #fff;
+}
+#contenido .legal-sidebar a[aria-current="location"] {
+  background: linear-gradient(90deg, #b6b5bc33, #a7a6ad14);
+  color: #fff;
+}
+#contenido .legal-sidebar a[aria-current="location"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 99px;
+  background: linear-gradient(#b3b2b9, #d3d3d7);
+  box-shadow: 0 0 8px #c0bfc5;
+}
+#contenido .legal-sidebar a > span {
+  color: #e9e9eb;
+  font-variant-numeric: tabular-nums;
+}
+#contenido .legal-print {
+  border-radius: 12px;
+}
+#contenido .legal-section {
+  border-top-color: #ffffff12;
+}
+#contenido .legal-section-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 22px;
+  padding-inline: 6px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #84828daa, #a7a6adaa);
+  color: #fff;
+  font-weight: 700;
+}
+#contenido .legal-document .legal-section p {
+  color: #dfdfe0;
+}
+#contenido .legal-review-note {
+  border-radius: 14px;
+}
+@media (max-width: 700px) {
+  #contenido .legal-sidebar nav {
+    padding: 14px;
+  }
+}
+
+/* Recovery reuses the sign-in card; administración shows a locked card with VT. */
+#contenido .account-form .input-wrap input::placeholder {
+  color: #a4a4a5;
+}
+#contenido .admin-locked {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  max-width: 880px;
+  padding: 32px 36px;
+  border: 1px solid var(--aur-edge);
+  border-radius: 26px;
+  background: var(--aur-glass-hi);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 30px 70px -44px #b3b2b9;
+}
+#contenido .admin-locked h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+#contenido .admin-locked .info-note {
+  margin: 0 0 18px;
+}
+#contenido .admin-locked .login-buddy {
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  min-height: 0;
+}
+#contenido .admin-locked .login-buddy-bubble {
+  border-radius: 14px;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  #contenido .admin-locked {
+    grid-template-columns: 1fr;
+    padding: 24px 20px;
+    gap: 18px;
+  }
+}
+/* locked: eyes to the side and a small padlock. */
+#contenido .login-buddy[data-mood="locked"] .login-buddy-eyes {
+  transform: translate(-5px, 2px);
+}
+#contenido .login-buddy[data-mood="locked"] .login-buddy-eyes i {
+  height: 10px;
+}
+#contenido .login-buddy[data-mood="locked"] .login-buddy-body::before {
+  content: "";
+  position: absolute;
+  right: -6px;
+  bottom: 14px;
+  width: 12px;
+  height: 11px;
+  border: 3px solid #ffd36b;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+#contenido .login-buddy[data-mood="locked"] .login-buddy-body::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  bottom: -2px;
+  width: 24px;
+  height: 18px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #ffe39a, #f5b041);
+  box-shadow:
+    0 4px 10px #0006,
+    inset 0 1px 0 #fff8;
+}
+html[data-motion="on"] #contenido .login-buddy[data-mood="locked"] .login-buddy-body::after {
+  animation: aur-lock 2.8s ease-in-out infinite;
+}
+@keyframes aur-lock {
+  0%,
+  80%,
+  100% {
+    rotate: 0deg;
+  }
+  85% {
+    rotate: -10deg;
+  }
+  90% {
+    rotate: 8deg;
+  }
+  95% {
+    rotate: -4deg;
+  }
+}
+
+/* ---------- Calm ---------- */
+html[data-motion="off"] :is(.aur-route-line, .aur-cursor-light) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="on"]) :is(.aur-route-line, .aur-cursor-light) {
+    display: none;
+  }
+}
+
+/* Floating VT on phones and tablets: smaller, and it steps aside while scrolling down (FloatingVT.tsx). */
+body .floating-vt {
+  transition:
+    translate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s;
+}
+body .floating-vt.is-tucked {
+  translate: 0 140%;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  body .floating-vt .floating-vt-mascot {
+    --s: 44px !important;
+  }
+}
+html[data-motion="off"] body .floating-vt {
+  transition: opacity 0.2s;
+}
+html[data-motion="off"] body .floating-vt.is-tucked {
+  translate: none;
+}

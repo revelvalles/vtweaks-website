@@ -5,12 +5,12 @@
 .billing-heading h2{font-size:26px;line-height:1.25;margin:0}
 .billing-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
 .billing-product{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:10px;padding:20px;border:1px solid var(--border);border-radius:12px;background:transparent;color:inherit;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
-.billing-product:hover{background:rgba(153,103,222,.08)}
-.billing-product[aria-pressed=true]{border-color:#a583d4;background:rgba(153,103,222,.13);box-shadow:inset 0 0 0 1px #a583d4}
+.billing-product:hover{background:rgba(176,175,181,.08)}
+.billing-product[aria-pressed=true]{border-color:#b9b9bd;background:rgba(176,175,181,.13);box-shadow:inset 0 0 0 1px #b9b9bd}
 .billing-product:active{transform:scale(.985)}
-.billing-product:focus-visible{outline:2px solid #c5a8ee;outline-offset:4px}
+.billing-product:focus-visible{outline:2px solid #d9d9dc;outline-offset:4px}
 .billing-product strong{font-size:26px;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
-.billing-product small{font-size:11px;line-height:1.5;color:var(--muted-foreground,#b2aabd)}
+.billing-product small{font-size:11px;line-height:1.5;color:var(--muted-foreground,#c2c2c3)}
 .billing-product:disabled{opacity:.6;cursor:wait}
 .billing-checkout{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 0;border-top:1px solid var(--border)}
 .billing-checkout .small-note{max-width:640px;margin-bottom:0}

@@ -1,5 +1,6 @@
 import { useLanguage } from "@/lib/i18n";
 import { PlanIntro } from "./PlanIntro";
+import { AppShowcase } from "./AppShowcase";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, ArrowLeft, Search, Monitor, ShieldCheck, History } from "lucide-react";
@@ -51,6 +52,16 @@ export function ProductPage() {
           )),
         )}
       </div>
+      <section className="section" aria-labelledby="pantallas-title">
+        <div className="section-head">
+          <div>
+            <span className="eyebrow">{tr("PANTALLAS REALES")}</span>
+            <h2 id="pantallas-title">{tr("Recorre la app.")}</h2>
+          </div>
+          <p>{tr("Elige una pantalla para verla al frente. Pasa el mouse para inclinarla.")}</p>
+        </div>
+        <AppShowcase initial={1} />
+      </section>
       <FeatureExplorer />
       <div className="section story-layout">
         <div className="story-copy">
@@ -84,31 +95,39 @@ export function ProductPage() {
             {tr(" Originales registrados")}
           </span>
         </aside>
-        <div className="reading-body">
-          <h2>{tr("Compatibilidad y reinicio")}</h2>
-          <p>
-            {tr(
-              "Dependen de la versión de Windows, el hardware, los controladores y los componentes presentes. Si falta un servicio o no se puede leer, la app debe mostrar el motivo. No todas las opciones requieren reiniciar: consulta el detalle y la verificación del ajuste; algunas requieren cerrar una aplicación o reiniciar Windows.",
-            )}
-          </p>
-          <h2>{tr("Una copia de ajustes no es una imagen del sistema")}</h2>
-          <p>
-            {tr(
-              "Las copias registran los valores gestionados por VTweaks. No respaldan documentos ni reconstruyen componentes eliminados de una ISO. Limpiar cachés elimina archivos; restaurar un tweak no recupera esos archivos.",
-            )}
-          </p>
-          <h2>{tr("Privacidad y red no son una promesa de FPS")}</h2>
-          <p>
-            {tr(
-              "Cambiar preferencias de privacidad o DNS no garantiza más rendimiento, menos ping ni ausencia de tirones. El proveedor, el servidor, el juego, las temperaturas y la carga de fondo también cuentan. Compara una misma escena y cambia una cosa a la vez.",
-            )}
-          </p>
-          <h2>{tr("Lo implementado y lo pendiente")}</h2>
-          <p>
-            {tr(
-              "El catálogo de desarrollo incluye 29 ajustes con implementación y 8 opciones pendientes bloqueadas. La app admite uso local sin cuenta; la cuenta web no activa una licencia comercial. El asistente de escritorio es opcional, requiere internet y tu cuenta de VTweaks; explica ajustes, no aplica cambios y está sujeto a una cuota gratuita.",
-            )}
-          </p>
+        <div className="reading-body limit-grid">
+          <article className="limit-card" data-reveal>
+            <h2>{tr("Compatibilidad y reinicio")}</h2>
+            <p>
+              {tr(
+                "Dependen de la versión de Windows, el hardware, los controladores y los componentes presentes. Si falta un servicio o no se puede leer, la app debe mostrar el motivo. No todas las opciones requieren reiniciar: consulta el detalle y la verificación del ajuste; algunas requieren cerrar una aplicación o reiniciar Windows.",
+              )}
+            </p>
+          </article>
+          <article className="limit-card" data-reveal>
+            <h2>{tr("Una copia de ajustes no es una imagen del sistema")}</h2>
+            <p>
+              {tr(
+                "Las copias registran los valores gestionados por VTweaks. No respaldan documentos ni reconstruyen componentes eliminados de una ISO. Limpiar cachés elimina archivos; restaurar un tweak no recupera esos archivos.",
+              )}
+            </p>
+          </article>
+          <article className="limit-card" data-reveal>
+            <h2>{tr("Privacidad y red no son una promesa de FPS")}</h2>
+            <p>
+              {tr(
+                "Cambiar preferencias de privacidad o DNS no garantiza más rendimiento, menos ping ni ausencia de tirones. El proveedor, el servidor, el juego, las temperaturas y la carga de fondo también cuentan. Compara una misma escena y cambia una cosa a la vez.",
+              )}
+            </p>
+          </article>
+          <article className="limit-card" data-reveal>
+            <h2>{tr("Lo implementado y lo pendiente")}</h2>
+            <p>
+              {tr(
+                "El catálogo de desarrollo incluye 29 ajustes con implementación y 8 opciones pendientes bloqueadas. La app admite uso local sin cuenta; la cuenta web no activa una licencia comercial. El asistente de escritorio es opcional, requiere internet y tu cuenta de VTweaks; explica ajustes, no aplica cambios y está sujeto a una cuota gratuita.",
+              )}
+            </p>
+          </article>
         </div>
       </div>
       <InfoNote>
@@ -116,8 +135,11 @@ export function ProductPage() {
           "Esta web no ejecuta comandos de Windows, no lee sensores del navegador ni instala software. Las vistas de tareas son ilustrativas.",
         )}
       </InfoNote>
-      <details className="faq-items">
-        <summary>{tr("Ver la referencia de escritorio original")}</summary>
+      <details className="desktop-ref">
+        <summary>
+          {tr("Ver la referencia de escritorio original")}
+          <ChevronDown aria-hidden="true" />
+        </summary>
         <img
           src={desktop.url}
           alt={tr(
@@ -167,9 +189,9 @@ export function PlansPage() {
           </tbody>
         </table>
       </div>
-      <div className="section">
-        <h2>{tr("Licencias, sin ambigüedad.")}</h2>
-        <div className="reading-body mt-6">
+      <div className="section license-section">
+        <SectionHead kicker="LICENCIA Y CUENTA" title={tr("Licencias, sin ambigüedad.")} />
+        <div className="reading-body">
           <p>
             {tr(
               "El estado real de tu licencia se consulta desde tu cuenta y es de solo lectura. Las compras se registran después de la confirmación firmada de Stripe. Un pago de prueba no activa una licencia comercial. Número de dispositivos, transferencias, soporte y condiciones comerciales definitivas: pendientes de publicar antes de vender.",
@@ -475,33 +497,39 @@ export function AvailabilityPage() {
           <span>{tr("Canal de desarrollo")}</span>
           <span>{tr("Windows · x64")}</span>
         </aside>
-        <div className="reading-body">
-          <h2>{tr("Requisitos y compatibilidad")}</h2>
-          <CheckList
-            items={[
-              "Windows de 64 bits; referencia visual en Windows 11",
-              "Permisos de administrador para modificaciones del sistema",
-              "Componentes y controladores compatibles con cada lectura",
-              "Internet para la cuenta y el asistente opcional; ajustes locales sin cuenta",
-            ]}
-          />
-          <p>
-            {tr(
-              "La versión mínima de Windows, los requisitos de memoria y espacio, el tamaño del instalador y la firma de distribución se publicarán tras la verificación de lanzamiento. No se afirma compatibilidad universal con Windows 10/11.",
-            )}
-          </p>
-          <h2>{tr("Qué sigue pendiente")}</h2>
-          <p>
-            {tr(
-              "Instalador público, entrega de ISO, condiciones finales de licencia y activación comercial. Los precios y el checkout de prueba ya están disponibles. El perfil Mantenimiento ISO no instala ni descarga Windows.",
-            )}
-          </p>
-          <h2>{tr("Notas de versión")}</h2>
-          <p>
-            {tr(
-              "Resumen del estado documentado en la referencia; no es un historial inventado de lanzamientos públicos.",
-            )}
-          </p>
+        <div className="reading-body reading-cards">
+          <section className="reading-card" data-reveal>
+            <h2>{tr("Requisitos y compatibilidad")}</h2>
+            <CheckList
+              items={[
+                "Windows de 64 bits; referencia visual en Windows 11",
+                "Permisos de administrador para modificaciones del sistema",
+                "Componentes y controladores compatibles con cada lectura",
+                "Internet para la cuenta y el asistente opcional; ajustes locales sin cuenta",
+              ]}
+            />
+            <p>
+              {tr(
+                "La versión mínima de Windows, los requisitos de memoria y espacio, el tamaño del instalador y la firma de distribución se publicarán tras la verificación de lanzamiento. No se afirma compatibilidad universal con Windows 10/11.",
+              )}
+            </p>
+          </section>
+          <section className="reading-card" data-reveal>
+            <h2>{tr("Qué sigue pendiente")}</h2>
+            <p>
+              {tr(
+                "Instalador público, entrega de ISO, condiciones finales de licencia y activación comercial. Los precios y el checkout de prueba ya están disponibles. El perfil Mantenimiento ISO no instala ni descarga Windows.",
+              )}
+            </p>
+          </section>
+          <section className="reading-card" data-reveal>
+            <h2>{tr("Notas de versión")}</h2>
+            <p>
+              {tr(
+                "Resumen del estado documentado en la referencia; no es un historial inventado de lanzamientos públicos.",
+              )}
+            </p>
+          </section>
         </div>
       </div>
       <div className="release-list">

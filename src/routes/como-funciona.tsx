@@ -1,5 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { ProductPage } from '@/components/vtweaks/ContentPages';
-import { pageHead } from '@/lib/metadata';
-export const Route=createFileRoute('/como-funciona')({head:()=>pageHead('Cómo funciona','Inspecciona, elige, verifica y restaura ajustes de Windows. Compatibilidad, permisos y límites reales de VTweaks.'),component:ProductPage});
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+/* 2-dic-2026: la web nueva solo tiene Portada, Cuenta y Legal. Esta dirección vieja manda a la portada. */
+export const Route = createFileRoute("/como-funciona")({
+  beforeLoad: () => {
+    throw redirect({ to: "/", replace: true });
+  },
+});

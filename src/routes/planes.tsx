@@ -1,5 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { PlansPage } from '@/components/vtweaks/ContentPages';
-import { pageHead } from '@/lib/metadata';
-export const Route=createFileRoute('/planes')({head:()=>pageHead('App, ISO y paquetes','VTweaks App 14,99 USD, ISO 19,99 USD e ISO + App 24,99 USD. Pago único; prueba Stripe sin cobro real.'),component:PlansPage});
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+/* 2-dic-2026: la web nueva solo tiene Portada, Cuenta y Legal. Esta dirección vieja manda a la portada. */
+export const Route = createFileRoute("/planes")({
+  beforeLoad: () => {
+    throw redirect({ to: "/", replace: true });
+  },
+});

@@ -10,23 +10,22 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import appCss from "../styles.css?url";
-import experienceCss from "../experience.css?url";
-import refinementCss from "../refinement.css?url";
-import referenceUiCss from "../reference-ui.css?url";
+// 2-dic-2026: la web nueva usa una sola hoja. Las anteriores ya no se cargan.
+import vtCss from "../vt.css?url";
 import legalCss from "../components/vtweaks/legal.css?url";
-import languageCss from "../components/vtweaks/language.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/lib/auth";
 import { MotionProvider } from "@/components/vtweaks/motion";
-import { SiteChrome } from "@/components/vtweaks/SiteChrome";
+import { Marco } from "@/components/sitio/Marco";
 import { Button } from "@/components/ui/button";
+import { Mascot } from "@/components/vtweaks/Mascot";
 function NotFoundComponent() {
   const { t: tr } = useLanguage();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="aur-404">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
+        <Mascot size={96} />
+        <h1>404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">{tr("Página no encontrada")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {tr("Esta dirección no existe o cambió. Puedes volver al inicio.")}
@@ -95,11 +94,11 @@ export const Route = createRootRouteWithContext<{
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "VTweaks — Tu Windows, bajo control",
+        title: "VTweaks · Beta para Windows",
       },
       {
         name: "description",
-        content: "Ajustes de Windows, mantenimiento y restauración de originales registrados.",
+        content: "VTweaks apaga lo que Windows deja corriendo mientras juegas. Todo se regresa con un clic. Beta cerrada para Windows 10 y 11.",
       },
       {
         name: "author",
@@ -113,40 +112,33 @@ export const Route = createRootRouteWithContext<{
         name: "twitter:card",
         content: "summary_large_image",
       },
+      {
+        property: "og:image",
+        content: "/seda/compartir.jpg",
+      },
+      {
+        name: "theme-color",
+        content: "#050506",
+      },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      {
-        rel: "stylesheet",
-        href: experienceCss,
-      },
-      {
-        rel: "stylesheet",
-        href: refinementCss,
-      },
-      {
-        rel: "stylesheet",
-        href: referenceUiCss,
-      },
-      {
-        rel: "stylesheet",
-        href: legalCss,
-      },
-      {
-        rel: "stylesheet",
-        href: languageCss,
-      },
+      { rel: "stylesheet", href: vtCss },
+      { rel: "stylesheet", href: legalCss },
       {
         rel: "icon",
-        href: "/favicon.svg",
-        type: "image/svg+xml",
+        href: "/seda/icono-32.png",
+        type: "image/png",
       },
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap",
+        rel: "apple-touch-icon",
+        href: "/seda/icono-180.png",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/Geist-Variable.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
     ],
   }),
@@ -174,9 +166,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <MotionProvider>
-          <SiteChrome>
+          <Marco>
             <Outlet />
-          </SiteChrome>
+          </Marco>
         </MotionProvider>
       </AuthProvider>
     </QueryClientProvider>

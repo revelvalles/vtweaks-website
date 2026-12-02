@@ -10,10 +10,12 @@ import { PageMotion } from "./PageMotion";
 import { SiteAtmosphere } from "./SiteAtmosphere";
 import { SurfaceLighting } from "./SurfaceLight";
 import { ReferenceInteractions } from "./ReferenceInteractions";
+import { AuroraMotion } from "./AuroraMotion";
 export function Brand() {
   const { t: tr } = useLanguage();
   return (
     <Link to="/" className="brand" aria-label={tr("VTweaks, inicio")}>
+      <img className="brand-vt" src="/seda/logo-vt-chico.png" alt="" width="30" height="15" />
       <img
         className="brand-wordmark"
         src="/vtweaks-wordmark.svg"
@@ -104,6 +106,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     <>
       <SiteAtmosphere />
       <PageMotion pathname={pathname} />
+      <AuroraMotion pathname={pathname} />
       <SurfaceLighting pathname={pathname} />
       <ReferenceInteractions pathname={pathname} />
       <a className="skip-link" href="#contenido">
