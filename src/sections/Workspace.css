@@ -1,41 +1,15 @@
 .ws { padding: 128px 0 96px; }
-.ws-in { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.5fr); gap: 64px; align-items: center; max-width: 1360px; }
-.ws-text { display: flex; flex-direction: column; gap: 16px; }
-.ws-text .h2 { margin-bottom: 8px; }
-.ws-text .lead { font-size: 16px; }
-.ws-win { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5); overflow: hidden; font-size: 13px; }
-.ws-bar { display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--line); }
-.ws-logo { width: 26px; color: var(--text); }
-.ws-search { display: flex; align-items: center; gap: 8px; width: 240px; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--text-3); }
-.ws-body { display: grid; grid-template-columns: 176px 1fr 1fr; min-height: 400px; }
-.ws-side { padding: 12px 8px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
-.ws-nav { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 8px; color: var(--text-2); }
-.ws-nav svg { color: var(--text-3); flex: none; }
-.ws-nav.on { background: var(--raised); color: var(--text); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
-.ws-nav.on svg { color: var(--text); }
-.ws-list { padding: 12px 8px; border-right: 1px solid var(--line); }
-.ws-head { font-size: 12px; color: var(--text-3); padding: 4px 10px 8px; }
-.ws-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; padding: 0 10px; border-radius: 8px; }
-.ws-row.on { background: var(--raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
-.ws-row b { display: block; font-weight: 500; color: var(--text); }
-.ws-row small { display: block; font-size: 12px; color: var(--text-3); }
-.ws-detail { padding: 20px; }
-.ws-detail h3 { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
-.ws-detail p { margin-top: 8px; color: var(--text-2); line-height: 1.55; }
-.ws-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 16px 0; }
-.ws-detail dt { color: var(--text-3); }
-.ws-detail dd { color: var(--text); }
-.ws-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong); color: var(--text); }
-.ws-act-h { margin-top: 24px; padding-left: 0; }
-.ws-act { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); color: var(--text-2); }
-.ws-act time { color: var(--text-3); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
-@media (max-width: 1100px) { .ws-body { grid-template-columns: 1fr 1fr; } .ws-side { display: none; } }
+.ws-text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: end; margin-bottom: 48px; }
+.ws-leads { display: flex; flex-direction: column; gap: 12px; }
+.ws-leads .lead { font-size: 16px; }
+/* La captura ya trae su propia ventana; aquí solo el marco y la sombra */
+.ws-shot { margin: 0; border-radius: var(--r-card); border: 1px solid var(--line-strong); overflow: hidden; background: #000; box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4); }
+.ws-shot img { display: block; width: 100%; height: auto; }
+/* Entra una sola vez, cuando llega a la pantalla */
+.ws-shot { opacity: 0; transform: translateY(24px) scale(0.98); transition: opacity 700ms var(--ease), transform 900ms var(--ease); }
+.ws-shot.visto { opacity: 1; transform: none; }
 @media (max-width: 900px) {
   .ws { padding: 64px 0 48px; }
-  .ws-in { grid-template-columns: 1fr; gap: 32px; }
-  .ws-body { grid-template-columns: 1fr; min-height: 0; }
-  .ws-list { border-right: 0; }
-  .ws-detail { display: none; }
-  .ws-row:nth-child(n+6) { display: none; }
-  .ws-search { width: auto; flex: 1; max-width: 200px; }
+  .ws-text { grid-template-columns: 1fr; gap: 16px; margin-bottom: 32px; }
+  .ws-shot { border-radius: 12px; }
 }
