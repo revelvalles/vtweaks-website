@@ -13,7 +13,6 @@ export default function VTFrames({ onReady }: { onReady?: () => void }) {
     if (!cv) return
     const ctx = cv.getContext('2d')!
     const imgs: HTMLImageElement[] = []
-    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0, alive = true, visible = true, t0 = performance.now(), last = -1
     const ok = (i: number) => { const im = imgs[i]; return !!im && im.complete && im.naturalWidth > 0 }
     const draw = (a: number, b: number, mix: number) => {
@@ -43,7 +42,6 @@ export default function VTFrames({ onReady }: { onReady?: () => void }) {
       draw(0, 0, 0)
       cv.classList.add('listo')
       onReady?.()
-      if (quieto) return
       // el resto se baja después del primero; el loop arranca cuando ya están todos
       let listos = 1
       for (let i = 1; i < FRAME_COUNT; i++) {

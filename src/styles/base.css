@@ -26,4 +26,4 @@ button.sw:active { transform: scale(0.94); }
 .sw[aria-checked='true'] { background: var(--silver); }
 .sw[aria-checked='true']::after { transform: translateX(16px); background: var(--ink); }
 span.sw { cursor: default; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* Las animaciones se ven siempre, aunque Windows tenga los efectos de animación apagados */

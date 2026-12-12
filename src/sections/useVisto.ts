@@ -16,4 +16,5 @@ export function useVisto(ref: RefObject<Element | null>, rootMargin = '0px 0px -
   return visto
 }
 
-export const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+// Animaciones forzosas: se ignora "reducir movimiento" de Windows, todo se anima siempre
+export const sinMovimiento = () => false
