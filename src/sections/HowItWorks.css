@@ -1,0 +1,6 @@
+.hw { padding: 96px 0; }
+.hw-pasos { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.hw-pasos li { padding-top: 20px; border-top: 1px solid var(--line-strong); }
+.hw-pasos h3 { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.hw-pasos p { margin-top: 8px; color: var(--text-2); line-height: 1.6; max-width: 22rem; }
+@media (max-width: 900px) { .hw { padding: 64px 0; } .hw-pasos { grid-template-columns: 1fr; gap: 24px; margin-top: 32px; } }

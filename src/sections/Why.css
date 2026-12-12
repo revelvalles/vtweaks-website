@@ -1,0 +1,7 @@
+.why { padding: 96px 0; }
+.why-in { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+.why-t { font-size: clamp(40px, 5vw, 64px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 500; text-wrap: balance; }
+.why-pr { list-style: none; margin: 32px 0 0; padding: 0; }
+.why-pr li { padding: 14px 0; border-top: 1px solid var(--line); color: var(--text); }
+.why-pr li:last-child { border-bottom: 1px solid var(--line); }
+@media (max-width: 900px) { .why { padding: 64px 0; } .why-in { grid-template-columns: 1fr; gap: 24px; } }

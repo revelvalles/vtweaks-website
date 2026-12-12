@@ -1,0 +1,21 @@
+/* Grafito frío: el negro de la app, superficies en pasos y una sola plata. */
+:root {
+  --bg: #050506;
+  --surface: #0e0e10;
+  --raised: #161618;
+  --line: rgba(237, 237, 240, 0.08);
+  --line-strong: rgba(237, 237, 240, 0.14);
+  --text: #ededf0;
+  --text-2: #a1a1a8;
+  --text-3: #85858c;
+  --silver: #e9e8ee;
+  --ink: #0a0a0b;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --w: 1200px;
+  --px: 32px;
+  --font: 'Geist Sans', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+  --r-control: 10px;
+  --r-card: 16px;
+}
+@media (max-width: 600px) { :root { --px: 20px; } }
